@@ -1,0 +1,13 @@
+services:
+  inventario:
+    build: .
+    container_name: inventario-astazou
+    restart: unless-stopped
+    # Publica el servicio en la IP y puerto que te indicaron.
+    # Formato: "IP_DEL_SERVIDOR:PUERTO_EXTERNO:PUERTO_INTERNO"
+    ports:
+      - "192.168.10.100:2431:80"
+    # Los datos (base SQLite + fotos) viven en una carpeta del SERVIDOR,
+    # no dentro del contenedor. Así podés actualizar el código sin perder nada.
+    volumes:
+      - ./datos-inventario:/data

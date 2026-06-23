@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inventario Astazou XVI G</title>
+<style>
+  :root{
+    --fondo:#f2f3f5;--blanco:#ffffff;--tinta:#1c2530;--gris:#7b8694;
+    --gris-claro:#e8eaee;--linea:#e4e7ec;--acento:#e2641f;--acento-suave:#fbeee5;
+    --azul:#2b5f8c;--azul-suave:#e4edf5;--violeta:#6b4d8c;--violeta-suave:#ece4f3;
+    --ok:#2f8f5b;--ok-suave:#e6f4ec;--rev:#c98a17;--rev-suave:#fbf2dd;--rojo:#c0392b;
+    --sombra:0 1px 3px rgba(28,37,48,.06),0 4px 16px rgba(28,37,48,.05);
+    --sombra-alta:0 8px 30px rgba(28,37,48,.14);--r:16px;--r-chico:11px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--fondo);color:var(--tinta);-webkit-font-smoothing:antialiased;padding-bottom:96px}
+  header{background:var(--blanco);padding:14px 18px;position:sticky;top:0;z-index:50;border-bottom:1px solid var(--linea);display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .titulo h1{font-size:17px;font-weight:700;letter-spacing:-.2px}
+  .titulo .sub{font-size:11px;color:var(--gris);margin-top:2px;display:flex;align-items:center;gap:6px}
+  .titulo .sub .pin{background:var(--acento-suave);color:var(--acento);font-weight:600;padding:1px 7px;border-radius:20px;font-size:10px;letter-spacing:.3px}
+  .sesion{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+  .avatar{width:36px;height:36px;border-radius:50%;background:var(--gris-claro);color:var(--tinta);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;cursor:pointer}
+  .avatar.docp{background:var(--tinta);color:#fff}
+  .avatar.doc{background:var(--azul);color:#fff}
+  .avatar.lider{background:var(--violeta);color:#fff}
+  .avatar.alu{background:var(--acento);color:#fff}
+  .btn-sesion{background:var(--tinta);color:#fff;border:none;padding:9px 15px;border-radius:22px;font-size:13px;font-weight:600;cursor:pointer}
+  .menu-user{position:relative}
+  .menu-pop{position:absolute;right:0;top:46px;background:#fff;border:1px solid var(--linea);border-radius:var(--r-chico);box-shadow:var(--sombra-alta);min-width:210px;overflow:hidden;display:none;z-index:80}
+  .menu-pop.abierto{display:block}
+  .menu-pop .quien{padding:12px 14px;border-bottom:1px solid var(--linea)}
+  .menu-pop .quien b{display:block;font-size:14px}
+  .menu-pop .quien small{color:var(--gris);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+  .menu-pop button{width:100%;text-align:left;background:none;border:none;padding:12px 14px;font-size:14px;cursor:pointer;color:var(--tinta)}
+  .menu-pop button:hover{background:var(--fondo)}
+  .menu-pop button.salir{color:var(--rojo);border-top:1px solid var(--linea)}
+
+  .buscador{padding:16px 18px 8px}
+  .input-busca{position:relative}
+  .input-busca .lupa{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:var(--gris);font-size:16px}
+  .buscador input[type=search]{width:100%;padding:14px 14px 14px 42px;border:1px solid var(--linea);background:var(--blanco);font-size:16px;color:var(--tinta);border-radius:var(--r);box-shadow:var(--sombra)}
+  .buscador input:focus{outline:none;border-color:var(--acento);box-shadow:0 0 0 3px var(--acento-suave)}
+  .tipos{display:flex;gap:6px;padding:12px 18px 0}
+  .tipo{flex:1;text-align:center;font-size:12px;font-weight:700;padding:9px 6px;border:1px solid var(--linea);background:var(--blanco);color:var(--gris);border-radius:var(--r-chico);cursor:pointer}
+  .tipo.activo{background:var(--acento-suave);border-color:var(--acento);color:var(--acento)}
+  .filtros{display:flex;gap:8px;overflow-x:auto;padding:12px 18px 4px;-webkit-overflow-scrolling:touch}
+  .filtros::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto;font-size:13px;font-weight:600;padding:8px 15px;border:1px solid var(--linea);background:var(--blanco);color:var(--gris);border-radius:22px;cursor:pointer;white-space:nowrap}
+  .chip.activo{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+  .chip.add{color:var(--acento);border-style:dashed;border-color:var(--acento)}
+  .conteo{padding:10px 18px 2px;font-size:12px;color:var(--gris);font-weight:500}
+  .lista{padding:10px 18px;display:flex;flex-direction:column;gap:12px}
+
+  /* resumen (panorama) */
+  .resumen{display:flex;gap:8px;overflow-x:auto;padding:14px 18px 2px;-webkit-overflow-scrolling:touch}
+  .resumen::-webkit-scrollbar{display:none}
+  .rchip{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;gap:1px;border:1px solid var(--linea);background:var(--blanco);border-radius:var(--r-chico);padding:9px 13px;cursor:pointer;min-width:78px;box-shadow:var(--sombra)}
+  .rchip .num{font-size:18px;font-weight:800;line-height:1}
+  .rchip .lab{font-size:10.5px;color:var(--gris);font-weight:600;letter-spacing:.2px}
+  .rchip.activo{border-color:var(--tinta)}
+  .rchip.r-rev .num{color:var(--rev)}.rchip.r-foto .num{color:var(--azul)}.rchip.r-inc .num{color:var(--rojo)}.rchip.r-stock .num{color:var(--acento)}
+
+  /* controles: orden, vista, exportar */
+  .controles{display:flex;gap:8px;align-items:center;padding:12px 18px 2px}
+  .controles select{flex:1;padding:10px 11px;border:1px solid var(--linea);background:var(--blanco);border-radius:var(--r-chico);font-size:13px;font-weight:600;color:var(--tinta)}
+  .ctrl-btn{flex:0 0 auto;padding:10px 13px;border:1px solid var(--linea);background:var(--blanco);border-radius:var(--r-chico);font-size:13px;font-weight:600;color:var(--tinta);cursor:pointer;white-space:nowrap}
+  .exp{position:relative;flex:0 0 auto}
+  .exp-menu{position:absolute;right:0;top:44px;background:#fff;border:1px solid var(--linea);border-radius:var(--r-chico);box-shadow:var(--sombra-alta);min-width:170px;overflow:hidden;display:none;z-index:70}
+  .exp-menu.abierto{display:block}
+  .exp-menu button{width:100%;text-align:left;background:none;border:none;padding:12px 14px;font-size:14px;cursor:pointer;color:var(--tinta)}
+  .exp-menu button:hover{background:var(--fondo)}
+
+  /* estado inicial vacío (carga liviana) */
+  .inicio{padding:46px 26px;text-align:center;color:var(--gris)}
+  .inicio .ico{font-size:46px;display:block;margin-bottom:14px}
+  .inicio h3{font-size:16px;color:var(--tinta);margin-bottom:8px}
+  .inicio p{font-size:13.5px;line-height:1.6}
+  .inicio .ver-todo{margin-top:18px;background:none;border:1px solid var(--linea);color:var(--gris);padding:10px 18px;border-radius:22px;font-size:13px;font-weight:600;cursor:pointer}
+
+  .pieza{background:var(--blanco);border:1px solid var(--linea);border-radius:var(--r);padding:14px;display:flex;gap:14px;cursor:pointer;box-shadow:var(--sombra);border-left-width:5px}
+  .pieza:active{transform:scale(.99)}
+  .pieza.b-ok{border-left-color:var(--ok)}.pieza.b-rev{border-left-color:var(--rev)}.pieza.b-no{border-left-color:var(--rojo)}.pieza.b-neu{border-left-color:var(--gris-claro)}
+  .pieza .foto{flex:0 0 66px;height:66px;border-radius:var(--r-chico);background:var(--acento-suave);overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .pieza .foto img{width:100%;height:100%;object-fit:cover}
+  .pieza .foto span{font-size:9px;color:var(--acento);font-weight:700;text-align:center;letter-spacing:.5px}
+  .pieza .info{flex:1;min-width:0}
+  .pieza .desig{font-size:15.5px;font-weight:700;line-height:1.25;margin-bottom:3px}
+  .pieza .np{font-size:12.5px;color:var(--gris);margin-bottom:9px;font-variant-numeric:tabular-nums;word-break:break-all}
+  .pieza .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .tag{font-size:11px;font-weight:600;padding:4px 9px;border-radius:20px;letter-spacing:.2px}
+  .tag.sec{background:var(--gris-claro);color:var(--tinta)}
+  .tag.ubic{background:transparent;color:var(--gris);border:1px solid var(--linea)}
+  .tag.ok{background:var(--ok-suave);color:var(--ok)}.tag.rev{background:var(--rev-suave);color:var(--rev)}.tag.neu{background:var(--gris-claro);color:var(--gris)}
+  .tag.inc{background:#fdecea;color:var(--rojo)}
+  .tag.stock{background:var(--acento-suave);color:var(--acento)}
+  /* modo lista compacta */
+  .lista.compacta{gap:1px;border:1px solid var(--linea);border-radius:var(--r);overflow:hidden;background:var(--blanco)}
+  .lista.compacta .pieza{border:none;border-radius:0;border-left:5px solid var(--gris-claro);box-shadow:none;padding:11px 14px;gap:11px;border-bottom:1px solid var(--linea)}
+  .lista.compacta .pieza:last-child{border-bottom:none}
+  .lista.compacta .pieza.b-ok{border-left-color:var(--ok)}.lista.compacta .pieza.b-rev{border-left-color:var(--rev)}.lista.compacta .pieza.b-no{border-left-color:var(--rojo)}
+  .lista.compacta .foto{flex:0 0 34px;height:34px}
+  .lista.compacta .foto span{font-size:7px}
+  .lista.compacta .np{margin-bottom:4px}
+  .lista.compacta .desig{font-size:14px;margin-bottom:1px}
+  .lista.compacta .meta{gap:5px}
+  /* lightbox foto */
+  .lightbox{position:fixed;inset:0;z-index:200;background:rgba(10,14,18,.92);display:none;align-items:center;justify-content:center;padding:20px}
+  .lightbox.abierto{display:flex}
+  .lightbox img{max-width:100%;max-height:100%;border-radius:8px;object-fit:contain}
+  .lightbox .cerrar-l{position:absolute;top:18px;right:18px;background:rgba(255,255,255,.15);color:#fff;border:none;width:42px;height:42px;border-radius:50%;font-size:22px;cursor:pointer}
+  .fab{position:fixed;right:18px;bottom:20px;z-index:60;background:var(--acento);color:#fff;border:none;padding:15px 22px;font-size:15px;font-weight:700;border-radius:30px;cursor:pointer;box-shadow:0 6px 20px rgba(226,100,31,.4);display:flex;align-items:center;gap:9px}
+  .fab .cruz{font-size:20px;line-height:1;margin-top:-1px}
+  .modal{position:fixed;inset:0;z-index:100;background:rgba(28,37,48,.45);display:none;align-items:flex-end;backdrop-filter:blur(2px)}
+  .modal.abierto{display:flex}
+  .hoja{background:var(--blanco);width:100%;max-height:93vh;overflow-y:auto;border-radius:22px 22px 0 0}
+  .agarre{width:40px;height:4px;background:var(--gris-claro);border-radius:4px;margin:10px auto 0}
+  .hoja-top{position:sticky;top:0;background:var(--blanco);z-index:2;display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--linea)}
+  .hoja-top h2{font-size:17px;font-weight:700}
+  .cerrar{background:var(--fondo);border:none;width:32px;height:32px;border-radius:50%;font-size:18px;color:var(--gris);cursor:pointer;flex:0 0 auto}
+  form{padding:18px;display:flex;flex-direction:column;gap:16px}
+  .campo label{display:block;font-size:12px;font-weight:600;color:var(--gris);margin-bottom:6px}
+  .campo input,.campo select,.campo textarea{width:100%;padding:13px;font-size:16px;border:1px solid var(--linea);background:var(--blanco);color:var(--tinta);border-radius:var(--r-chico);font-family:inherit}
+  .campo input:focus,.campo select:focus,.campo textarea:focus{outline:none;border-color:var(--acento);box-shadow:0 0 0 3px var(--acento-suave)}
+  .fila{display:flex;gap:12px}.fila .campo{flex:1}
+  .sub-tit{font-size:12px;font-weight:700;color:var(--acento);text-transform:uppercase;letter-spacing:.6px;margin-top:4px}
+  .select-mas{display:flex;gap:8px}.select-mas select{flex:1}
+  .select-mas button{flex:0 0 46px;background:var(--gris-claro);color:var(--tinta);border:none;border-radius:var(--r-chico);font-size:22px;cursor:pointer}
+  .foto-carga{border:2px dashed var(--linea);background:var(--fondo);padding:22px;text-align:center;cursor:pointer;border-radius:var(--r)}
+  .foto-carga .icono{font-size:30px}
+  .foto-carga small{display:block;color:var(--gris);margin-top:6px;font-size:12px}
+  .foto-carga img{max-width:100%;max-height:170px;object-fit:contain;border-radius:8px}
+  input[type=file]{display:none}
+  .btn-grande{padding:15px;font-size:15px;font-weight:700;border:none;border-radius:var(--r);cursor:pointer;color:#fff;background:var(--acento)}
+  .btn-grande.sec{background:var(--tinta)}.btn-grande.rojo{background:var(--rojo)}.btn-grande.azul{background:var(--azul)}
+  .det-foto{width:100%;border-radius:var(--r);margin-bottom:16px;background:var(--acento-suave)}
+  .det-row{display:flex;padding:12px 0;border-bottom:1px solid var(--linea)}
+  .det-row .k{flex:0 0 42%;font-size:12px;font-weight:600;color:var(--gris);text-transform:uppercase;letter-spacing:.4px}
+  .det-row .v{flex:1;font-size:15px}.det-row .v.mono{font-variant-numeric:tabular-nums}
+  .firma{font-size:12px;color:var(--gris);margin-top:14px;background:var(--fondo);padding:12px 14px;border-radius:var(--r-chico);line-height:1.7}
+  .firma .l{display:flex;align-items:center;gap:7px}
+  .firma .pt{width:7px;height:7px;border-radius:50%;flex:0 0 auto}
+  .firma .pt.c{background:var(--ok)}.firma .pt.e{background:var(--azul)}.firma .pt.m{background:var(--acento)}
+  .vacio{padding:48px 18px;text-align:center;color:var(--gris)}
+  .vacio .ico{font-size:42px;display:block;margin-bottom:12px;opacity:.5}
+  .aviso{font-size:12px;color:var(--gris);background:var(--acento-suave);border-radius:var(--r-chico);padding:12px 14px;line-height:1.55;border-left:3px solid var(--acento)}
+  .login-cara{text-align:center;padding:6px 0 14px}.login-cara .candado{font-size:34px}
+  .login-cara p{color:var(--gris);font-size:13px;margin-top:6px;line-height:1.5}
+  .error-login{color:var(--rojo);font-size:13px;font-weight:600;display:none;text-align:center}
+  .lista-cat{margin:14px 0;display:flex;flex-direction:column;gap:8px}
+  .cat-row,.user-row{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--linea);border-radius:var(--r-chico)}
+  .cat-row .info,.user-row .info{flex:1;min-width:0}
+  .cat-row .info b,.user-row .info b{font-size:15px}
+  .cat-row .info small,.user-row .info small{display:block;color:var(--gris);font-size:12px}
+  .badge{font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;text-transform:uppercase;letter-spacing:.4px;flex:0 0 auto}
+  .badge.docp{background:var(--tinta);color:#fff}
+  .badge.doc{background:var(--azul-suave);color:var(--azul)}
+  .badge.lider{background:var(--violeta-suave);color:var(--violeta)}
+  .badge.alu{background:var(--acento-suave);color:var(--acento)}
+  .cod{font-variant-numeric:tabular-nums;font-weight:700;color:var(--acento);flex:0 0 auto}
+
+  /* panel de permisos */
+  .permisos{background:var(--blanco);border:1px solid var(--linea);border-radius:var(--r);padding:16px;box-shadow:var(--sombra)}
+  .permisos h3{font-size:14px;margin-bottom:4px}
+  .permisos .rolnom{font-size:12px;color:var(--gris);margin-bottom:14px}
+  .permisos .lin{display:flex;gap:10px;padding:8px 0;font-size:14px;align-items:flex-start}
+  .permisos .lin .mk{flex:0 0 20px;font-weight:700}
+  .permisos .si{color:var(--ok)}.permisos .no{color:var(--rojo)}
+  .permisos .quien-pedir{margin-top:14px;font-size:12.5px;color:var(--gris);background:var(--fondo);padding:12px;border-radius:var(--r-chico);line-height:1.6}
+  /* actividad */
+  .act-alumno{border:1px solid var(--linea);border-radius:var(--r-chico);margin-bottom:10px;overflow:hidden}
+  .act-cab{display:flex;align-items:center;gap:12px;padding:12px;cursor:pointer;background:var(--blanco)}
+  .act-cab .info{flex:1}.act-cab .info b{font-size:15px}.act-cab .info small{display:block;color:var(--gris);font-size:12px}
+  .act-cab .cant{font-size:12px;font-weight:700;color:var(--acento);background:var(--acento-suave);padding:3px 10px;border-radius:20px}
+  .act-detalle{display:none;border-top:1px solid var(--linea);background:var(--fondo)}
+  .act-detalle.abierto{display:block}
+  .act-item{padding:10px 14px;font-size:13px;border-bottom:1px solid var(--linea);display:flex;justify-content:space-between;gap:10px}
+  .act-item:last-child{border-bottom:none}
+  .act-item .acc{font-weight:600}.act-item .acc.c{color:var(--ok)}.act-item .acc.e{color:var(--azul)}
+  .act-item .cuando{color:var(--gris);font-size:11px;flex:0 0 auto}
+  .nota-rol{font-size:11.5px;color:var(--gris);margin-top:6px;line-height:1.5}
+  /* mini-estadísticas por persona en actividad */
+  .act-stats{display:flex;gap:6px;padding:10px 14px;background:#fff;border-top:1px solid var(--linea);flex-wrap:wrap}
+  .act-stat{font-size:11px;font-weight:600;padding:4px 9px;border-radius:20px;background:var(--fondo);color:var(--gris)}
+  .act-stat b{color:var(--tinta)}
+  .act-stat.inc{background:#fdecea;color:var(--rojo)}.act-stat.inc b{color:var(--rojo)}
+  /* impresión / PDF */
+  @media print{
+    header,.buscador,.tipos,.filtros,.resumen,.controles,.fab,.menu-pop,.conteo .nope{display:none!important}
+    body{padding:0;background:#fff}
+    .conteo{padding:0 0 8px;font-size:14px;font-weight:700}
+    .lista{padding:0;display:block}
+    .pieza{break-inside:avoid;box-shadow:none;border:1px solid #ccc;border-left:5px solid #999;margin-bottom:8px;border-radius:8px}
+    .pieza .foto{display:none}
+    .lightbox,.modal{display:none!important}
+    .print-cab{display:block!important;margin-bottom:14px}
+  }
+  .print-cab{display:none}
+  /* selector segmentado (tipo de ubicación) */
+  .seg{display:flex;border:1px solid var(--linea);border-radius:var(--r-chico);overflow:hidden}
+  .seg-op{flex:1;background:var(--blanco);border:none;padding:12px;font-size:14px;font-weight:600;color:var(--gris);cursor:pointer}
+  .seg-op.activo{background:var(--acento-suave);color:var(--acento)}
+  .seg-op+.seg-op{border-left:1px solid var(--linea)}
+  /* modo mover: checkbox en tarjeta + barra inferior */
+  .pieza .check{flex:0 0 24px;display:none;align-items:center;justify-content:center}
+  .lista.moviendo .pieza .check{display:flex}
+  .pieza .check .box{width:24px;height:24px;border:2px solid var(--linea);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff;font-weight:800;line-height:1}
+  .pieza.sel{border-color:var(--acento);background:var(--acento-suave)}
+  .pieza.sel .check .box{background:var(--acento);border-color:var(--acento)}
+  .barra-mover{position:fixed;left:0;right:0;bottom:0;z-index:65;background:var(--blanco);border-top:1px solid var(--linea);box-shadow:0 -4px 20px rgba(28,37,48,.1);padding:12px 16px;display:none;align-items:center;gap:12px}
+  .barra-mover.activa{display:flex}
+  .barra-mover .cuenta{font-size:14px;font-weight:700;flex:1}
+  .barra-mover .cuenta small{display:block;font-weight:500;color:var(--gris);font-size:12px}
+  .barra-mover button{border:none;border-radius:22px;padding:12px 18px;font-size:14px;font-weight:700;cursor:pointer}
+  .barra-mover .cancelar{background:var(--fondo);color:var(--gris)}
+  .barra-mover .confirmar{background:var(--acento);color:#fff}
+  .barra-mover .confirmar:disabled{opacity:.4}
+  .fab.fab-mover{right:auto;left:18px;background:var(--azul);box-shadow:0 6px 20px rgba(43,95,140,.4);padding:15px 18px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="titulo"><h1>Inventario de Motor</h1><div class="sub"><span class="pin">TCI 26501931</span> Astazou XVI G</div></div>
+  <div class="sesion" id="sesion"></div>
+</header>
+
+<div class="buscador"><div class="input-busca"><span class="lupa">⌕</span>
+  <input type="search" id="busqueda" placeholder="Buscar designación, N° de parte o sección…" oninput="onBuscar()"></div></div>
+<div class="tipos" id="tipos"></div>
+<div class="filtros" id="filtros"></div>
+<div class="resumen" id="resumen"></div>
+<div class="controles" id="controles">
+  <select id="selOrden" onchange="setOrden(this.value)">
+    <option value="reciente">Más recientes primero</option>
+    <option value="designacion">Por designación (A→Z)</option>
+    <option value="cantidad_desc">Mayor cantidad</option>
+    <option value="cantidad_asc">Menor cantidad</option>
+  </select>
+  <button class="ctrl-btn" id="btnVista" onclick="toggleVista()">Lista compacta</button>
+  <div class="exp"><button class="ctrl-btn" onclick="toggleExport(event)">Exportar ▾</button>
+    <div class="exp-menu" id="expMenu">
+      <button onclick="exportarCSV()">Descargar Excel (CSV)</button>
+      <button onclick="exportarPDF()">Imprimir / Guardar PDF</button>
+    </div></div>
+</div>
+<div class="conteo" id="conteo"></div>
+<div class="print-cab" id="printCab"></div>
+<div class="lista" id="lista"></div>
+
+<div class="lightbox" id="lightbox" onclick="cerrarLight()"><button class="cerrar-l" onclick="cerrarLight()">×</button><img id="lightImg" alt=""></div>
+
+<button class="fab" id="fab" onclick="intentarCargar()"><span class="cruz">+</span> Cargar pieza</button>
+<button class="fab fab-mover" id="fabMover" onclick="iniciarMover()">⇄ Mover</button>
+
+<!-- barra de confirmación al mover -->
+<div class="barra-mover" id="barraMover">
+  <div class="cuenta" id="moverCuenta">0 seleccionadas<small>Tocá las piezas que querés mover</small></div>
+  <button class="cancelar" onclick="cancelarMover()">Cancelar</button>
+  <button class="confirmar" id="btnConfirmarMover" onclick="abrirDestino()" disabled>Mover a…</button>
+</div>
+
+<!-- LOGIN -->
+<div class="modal" id="modalLogin"><div class="hoja"><div class="agarre"></div>
+  <div class="hoja-top"><h2>Iniciar sesión</h2><button class="cerrar" onclick="cerrar('modalLogin')">×</button></div>
+  <form onsubmit="login(event)">
+    <div class="login-cara"><div class="candado">🔑</div><p>Para cargar o editar piezas necesitás tu cuenta.<br>Mirar el inventario no requiere ingresar.</p></div>
+    <div class="campo"><label>Usuario</label><input type="text" id="l_user" placeholder="Usuario" required></div>
+    <div class="campo"><label>Clave</label><input type="password" id="l_pass" placeholder="Tu clave" required></div>
+    <div class="error-login" id="errLogin">Usuario o clave incorrectos.</div>
+    <button type="submit" class="btn-grande">Entrar</button>
+  </form></div></div>
+
+<!-- FORM PIEZA -->
+<div class="modal" id="modalForm"><div class="hoja"><div class="agarre"></div>
+  <div class="hoja-top"><h2 id="formTitulo">Nueva pieza</h2><button class="cerrar" onclick="cerrar('modalForm')">×</button></div>
+  <form onsubmit="guardar(event)">
+    <div class="campo"><label>Designación de la pieza *</label><input type="text" id="f_desig" placeholder="Ej: Rueda de turbina" required></div>
+    <div class="campo"><label>Número de parte</label>
+      <div class="select-mas"><input type="text" id="f_np" placeholder="Ej: 0235550190"><button type="button" id="btnScan" onclick="escanearCodigo()" title="Escanear código">⊡</button></div>
+      <input type="file" id="f_scan" accept="image/*" capture="environment" onchange="onScan(event)">
+      <div class="nota-rol">Si la pieza tiene código de barras o QR, tocá ⊡ para leerlo con la cámara.</div></div>
+    <div class="sub-tit">Referencia en el manual (TCI)</div>
+    <div class="campo"><label>Capítulo</label>
+      <select id="f_capitulo" onchange="filtrarSeccionesPorCap()"></select></div>
+    <div class="campo"><label>Sección</label>
+      <div class="select-mas"><select id="f_seccion"></select><button type="button" id="btnNuevaSec" onclick="abrirCat()">+</button></div>
+      <div class="nota-rol" id="notaSec"></div></div>
+    <div class="fila"><div class="campo"><label>Figura</label><input type="text" id="f_fig" placeholder="Ej: 04"></div>
+      <div class="campo"><label>Página</label><input type="text" id="f_pag" placeholder="Ej: 12"></div></div>
+    <div class="sub-tit">Ubicación</div>
+    <div class="campo"><label>¿Dónde está?</label>
+      <div class="seg" id="segTipo">
+        <button type="button" class="seg-op activo" data-tipo="estanteria" onclick="setTipoUbic('estanteria')">En estantería</button>
+        <button type="button" class="seg-op" data-tipo="motor" onclick="setTipoUbic('motor')">En un motor</button>
+      </div></div>
+    <div id="ubicEstanteria">
+      <div class="campo"><label>Estantería</label>
+        <div class="select-mas"><select id="f_estanteria"></select><button type="button" id="btnNuevaEst" onclick="abrirCat()">+</button></div></div>
+      <div class="fila"><div class="campo"><label>Estante</label><input type="text" id="f_estante" placeholder="Ej: B"></div>
+        <div class="campo"><label>Caja / Casillero</label><input type="text" id="f_caja" placeholder="Ej: 12"></div></div>
+    </div>
+    <div id="ubicMotor" style="display:none">
+      <div class="campo"><label>Motor</label>
+        <div class="select-mas"><select id="f_motor"></select><button type="button" id="btnNuevoMotor" onclick="abrirCat()">+</button></div></div>
+    </div>
+    <div class="sub-tit">Estado y cantidad</div>
+    <div class="fila"><div class="campo"><label>Cantidad</label><input type="number" id="f_cant" value="1" min="0"></div>
+      <div class="campo"><label>Estado</label><select id="f_estado"><option>Servible</option><option>No servible</option><option>Nuevo</option><option>A revisar</option></select></div></div>
+    <div class="sub-tit">Fotografía</div>
+    <label class="foto-carga" id="fotoBox" for="f_foto"><div class="icono">📷</div><small>Tocar para sacar foto o elegir imagen</small></label>
+    <input type="file" id="f_foto" accept="image/*" capture="environment" onchange="previewFoto(event)">
+    <div class="campo"><label>Observaciones</label><textarea id="f_obs" rows="2" placeholder="Notas, marcas, daños visibles…"></textarea></div>
+    <button type="submit" class="btn-grande" id="btnGuardar">Guardar pieza</button>
+  </form></div></div>
+
+<!-- DETALLE -->
+<div class="modal" id="modalDet"><div class="hoja"><div class="agarre"></div>
+  <div class="hoja-top"><h2>Ficha de pieza</h2><button class="cerrar" onclick="cerrar('modalDet')">×</button></div>
+  <div style="padding:18px" id="detContenido"></div></div></div>
+
+<!-- PERMISOS -->
+<div class="modal" id="modalPerm"><div class="hoja"><div class="agarre"></div>
+  <div class="hoja-top"><h2>Qué puedo hacer</h2><button class="cerrar" onclick="cerrar('modalPerm')">×</button></div>
+  <div style="padding:18px" id="permContenido"></div></div></div>
+
+<!-- CATÁLOGOS -->
+<div class="modal" id="modalCat"><div class="hoja"><div class="agarre"></div>
+  <div class="hoja-top"><h2>Catálogos</h2><button class="cerrar" onclick="cerrar('modalCat')">×</button></div>
+  <div style="padding:18px">
+    <div class="sub-tit" style="margin-top:0">Capítulos</div>
+    <div class="nota-rol" id="notaCapCat"></div>
+    <div class="lista-cat" id="listaCaps"></div>
+    <form id="formAddCap" onsubmit="addCap(event)" style="display:flex;gap:8px;padding:0">
+      <input type="text" id="c_cod" placeholder="N° (72)" style="flex:0 0 90px;padding:11px;border:1px solid var(--linea);border-radius:var(--r-chico);font-size:15px">
+      <input type="text" id="c_nom" placeholder="Nombre (Motor)" style="flex:1;padding:11px;border:1px solid var(--linea);border-radius:var(--r-chico);font-size:15px">
+      <button class="select-mas" style="flex:0 0 46px;background:var(--azul);color:#fff;border:none;border-radius:var(--r-chico);font-size:22px">+</button></form>
+    <div class="sub-tit">Secciones</div>
+    <div class="lista-cat" id="listaSecs"></div>
+    <form id="formAddSec" onsubmit="addSec(event)" style="display:flex;gap:8px;padding:0">
+      <input type="text" id="s_cod" placeholder="72-41" style="flex:0 0 90px;padding:11px;border:1px solid var(--linea);border-radius:var(--r-chico);font-size:15px">
+      <input type="text" id="s_nom" placeholder="Nombre (Turbina)" style="flex:1;padding:11px;border:1px solid var(--linea);border-radius:var(--r-chico);font-size:15px">
+      <button class="select-mas" style="flex:0 0 46px;background:var(--azul);color:#fff;border:none;border-radius:var(--r-chico);font-size:22px">+</button></form>
+    <div class="sub-tit">Estanterías</div>
+    <div class="lista-cat" id="listaEsts"></div>
+    <form id="formAddEst" onsubmit="addEst(event)" style="display:flex;gap:8px;padding:0">
+      <input type="text" id="e_nom" placeholder="Estantería 4" style="flex:1;padding:11px;border:1px solid var(--linea);border-radius:var(--r-chico);font-size:15px">
+      <button class="select-mas" style="flex:0 0 46px;background:var(--azul);color:#fff;border:none;border-radius:var(--r-chico);font-size:22px">+</button></form>
+    <div class="sub-tit">Motores</div>
+    <div class="nota-rol" style="margin-top:0">Los motores también son ubicaciones: una pieza puede estar montada en uno.</div>
+    <div class="lista-cat" id="listaMotores"></div>
+    <form id="formAddMotor" onsubmit="addMotor(event)" style="display:flex;gap:8px;padding:0">
+      <input type="text" id="m_nom" placeholder="Ej: Motor N°2 (banco)" style="flex:1;padding:11px;border:1px solid var(--linea);border-radius:var(--r-chico);font-size:15px">
+      <button class="select-mas" style="flex:0 0 46px;background:var(--azul);color:#fff;border:none;border-radius:var(--r-chico);font-size:22px">+</button></form>
+  </div></div></div>
+
+<!-- CUENTAS -->
+<div class="modal" id="modalUsers"><div class="hoja"><div class="agarre"></div>
+  <div class="hoja-top"><h2>Gestión de cuentas</h2><button class="cerrar" onclick="cerrar('modalUsers')">×</button></div>
+  <div style="padding:18px">
+    <div class="nota-rol" id="notaCuentas" style="margin-bottom:14px"></div>
+    <div class="sub-tit" style="margin-top:0">Cuentas que gestionás</div>
+    <div class="lista-cat" id="listaUsers"></div>
+    <div class="sub-tit">Crear cuenta</div>
+    <form onsubmit="crearCuenta(event)" style="padding:14px 0 0">
+      <div class="campo"><label>Tipo de cuenta</label><select id="u_rol" onchange="actualizarNotaTipo()"></select>
+        <div class="nota-rol" id="notaTipoCuenta"></div></div>
+      <div class="campo"><label>Nombre visible</label><input type="text" id="u_nombre" placeholder="Ej: García" required></div>
+      <div class="fila"><div class="campo"><label>Usuario</label><input type="text" id="u_user" placeholder="Ej: garcia" required></div>
+        <div class="campo"><label>Clave</label><input type="text" id="u_pass" placeholder="Clave inicial" required></div></div>
+      <button type="submit" class="btn-grande azul">Crear cuenta</button>
+    </form></div></div></div>
+
+<!-- ACTIVIDAD -->
+<div class="modal" id="modalAct"><div class="hoja"><div class="agarre"></div>
+  <div class="hoja-top"><h2>Actividad por persona</h2><button class="cerrar" onclick="cerrar('modalAct')">×</button></div>
+  <div style="padding:18px">
+    <div class="nota-rol" id="notaAct" style="margin-bottom:14px">Quién cargó o editó cada pieza y cuándo. Tocá una persona para ver su detalle.</div>
+    <div id="listaAct"></div>
+  </div></div></div>
+
+<!-- DESTINO AL MOVER -->
+<div class="modal" id="modalDestino"><div class="hoja"><div class="agarre"></div>
+  <div class="hoja-top"><h2>Mover a nueva ubicación</h2><button class="cerrar" onclick="cerrar('modalDestino')">×</button></div>
+  <form onsubmit="confirmarMover(event)">
+    <div class="nota-rol" id="destResumen" style="margin-bottom:4px"></div>
+    <div class="campo"><label>Nueva ubicación</label>
+      <div class="seg" id="segDest">
+        <button type="button" class="seg-op activo" data-tipo="estanteria" onclick="setTipoDest('estanteria')">En estantería</button>
+        <button type="button" class="seg-op" data-tipo="motor" onclick="setTipoDest('motor')">En un motor</button>
+      </div></div>
+    <div id="destEstanteria">
+      <div class="campo"><label>Estantería</label><select id="d_estanteria"></select></div>
+      <div class="fila"><div class="campo"><label>Estante</label><input type="text" id="d_estante" placeholder="Ej: B"></div>
+        <div class="campo"><label>Caja / Casillero</label><input type="text" id="d_caja" placeholder="Ej: 12"></div></div>
+    </div>
+    <div id="destMotor" style="display:none">
+      <div class="campo"><label>Motor</label><select id="d_motor"></select></div>
+    </div>
+    <button type="submit" class="btn-grande azul">Confirmar movimiento</button>
+  </form></div></div>
+
+<!-- CAMBIAR CLAVE -->
+<div class="modal" id="modalPass"><div class="hoja"><div class="agarre"></div>
+  <div class="hoja-top"><h2>Cambiar mi clave</h2><button class="cerrar" onclick="cerrar('modalPass')">×</button></div>
+  <form onsubmit="cambiarClave(event)">
+    <div class="campo"><label>Clave actual</label><input type="password" id="p_actual" placeholder="Tu clave de ahora" required></div>
+    <div class="campo"><label>Clave nueva</label><input type="password" id="p_nueva" placeholder="Nueva clave" required></div>
+    <div class="campo"><label>Repetir clave nueva</label><input type="password" id="p_rep" placeholder="Repetir" required></div>
+    <div class="error-login" id="errPass">Las claves no coinciden o la actual es incorrecta.</div>
+    <button type="submit" class="btn-grande azul">Guardar clave</button>
+  </form></div></div>
+
+<script>
+const API='api.php?a=';
+const ROLES={
+  docente_principal:{nom:"Docente principal",cls:"docp",badge:"docp"},
+  docente:{nom:"Docente",cls:"doc",badge:"doc"},
+  alumno_lider:{nom:"Alumno líder",cls:"lider",badge:"lider"},
+  alumno_carga:{nom:"Alumno de carga",cls:"alu",badge:"alu"},
+};
+const rolNom=r=>ROLES[r]?ROLES[r].nom:r;
+const rolCls=r=>ROLES[r]?ROLES[r].cls:"alu";
+const puedeCargar=()=>!!sesion;
+const puedeEditar=()=>sesion&&["docente_principal","docente","alumno_lider"].includes(sesion.rol);
+const puedeEliminar=()=>sesion&&["docente_principal","docente"].includes(sesion.rol);
+const puedeEditarSecciones=()=>sesion&&["docente_principal","docente","alumno_lider"].includes(sesion.rol);
+const puedeEditarCapitulos=()=>sesion&&["docente_principal","docente"].includes(sesion.rol);
+const gestionaCuentas=()=>sesion&&["docente_principal","docente"].includes(sesion.rol);
+const verActividad=()=>sesion&&["docente_principal","docente"].includes(sesion.rol);
+
+let sesion=null, piezas=[], capitulos=[], secciones=[], estanterias=[], motores=[], ESTADOS=[];
+let editandoId=null, fotoTmp=null, fotoActual=null, accionPendiente=null;
+let tipoFiltro="capitulo", filtroValor=null, hayConsulta=false;
+let vista="tarjetas", orden="reciente", filtroEspecial=null;
+let modoMover=false, seleccion=new Set();
+const UMBRAL_STOCK=2;
+
+const nombreCap=n=>{const c=capitulos.find(x=>x.num===n);return c?c.num+" — "+c.nombre:n};
+const nombreSeccion=c=>{const s=secciones.find(x=>x.codigo===c);return s?s.codigo+" — "+s.nombre:(c||"—")};
+const capDeSeccion=cod=>(cod||"").split("-")[0];
+function ubicTexto(p,corto){
+  if(p.ubic_tipo==="motor")return p.ubic_motor||"Sin ubicación";
+  const partes=[p.estanteria,p.estante?((corto?"Est. ":"Estante ")+p.estante):"",p.caja&&p.caja!=="—"?("Caja "+p.caja):""].filter(Boolean);
+  return partes.length?partes.join(" · "):"Sin ubicación";
+}
+function camposFaltantes(p){const f=[];if(!p.num_parte)f.push("N° de parte");if(!p.seccion)f.push("sección");const sinUbic=p.ubic_tipo==="motor"?!p.ubic_motor:!p.estanteria;if(sinUbic)f.push("ubicación");if(!p.foto)f.push("foto");return f;}
+const esIncompleta=p=>camposFaltantes(p).length>0;
+const stockBajo=p=>Number(p.cantidad)<=UMBRAL_STOCK;
+const claseBorde=p=>{if(p.estado==="Servible"||p.estado==="Nuevo")return"b-ok";if(p.estado==="A revisar")return"b-rev";if(p.estado==="No servible")return"b-no";return"b-neu";};
+
+async function api(accion,datos){
+  const opt={method:datos?'POST':'GET',headers:{'Content-Type':'application/json'}};
+  if(datos)opt.body=JSON.stringify(datos);
+  const r=await fetch(API+accion,opt);
+  let j; try{j=await r.json();}catch(e){throw new Error('Respuesta inválida del servidor');}
+  if(!r.ok)throw new Error(j.error||'Error');
+  return j;
+}
+async function init(){
+  try{const m=await api('me');sesion=m.user;}catch(e){}
+  await cargarCatalogos();
+  renderSesion();renderTipos();renderFiltros();render();
+}
+async function cargarCatalogos(){const c=await api('catalogos');capitulos=c.capitulos;secciones=c.secciones;estanterias=c.estanterias;motores=c.motores||[];ESTADOS=c.estados;}
+async function cargarPiezas(){const p=await api('piezas');piezas=p.piezas;}
+async function asegurarPiezas(){ if(piezas.length===0){ try{await cargarPiezas();}catch(e){} } }
+
+/* ===== sesión ===== */
+function renderSesion(){
+  const cont=document.getElementById("sesion");
+  const fm=document.getElementById("fabMover");
+  if(fm)fm.style.display=puedeEditar()&&!modoMover?"flex":"none";
+  if(!sesion){cont.innerHTML=`<button class="btn-sesion" onclick="abrir('modalLogin')">Iniciar sesión</button>`;return;}
+  const ini=sesion.nombre.charAt(0).toUpperCase(),cls=rolCls(sesion.rol);
+  cont.innerHTML=`<div class="menu-user"><div class="avatar ${cls}" onclick="toggleMenu()">${ini}</div>
+    <div class="menu-pop" id="menuPop">
+      <div class="quien"><b>${sesion.nombre}</b><small>${rolNom(sesion.rol)}</small></div>
+      <button onclick="abrirPerm()">Qué puedo hacer</button>
+      <button onclick="abrirPass()">Cambiar mi clave</button>
+      ${puedeEditarSecciones()?`<button onclick="abrirCat()">Catálogos</button>`:''}
+      ${gestionaCuentas()?`<button onclick="abrirUsers()">Gestión de cuentas</button>`:''}
+      ${verActividad()?`<button onclick="abrirAct()">Actividad por persona</button>`:''}
+      <button class="salir" onclick="logout()">Cerrar sesión</button>
+    </div></div>`;
+}
+function toggleMenu(){const m=document.getElementById("menuPop");if(m)m.classList.toggle("abierto")}
+document.addEventListener("click",e=>{const m=document.getElementById("menuPop");if(m&&!e.target.closest(".menu-user"))m.classList.remove("abierto")});
+async function login(e){
+  e.preventDefault();
+  try{const r=await api('login',{usuario:l_user.value,clave:l_pass.value});
+    sesion=r.user;errLogin.style.display="none";document.querySelector("#modalLogin form").reset();
+    cerrar("modalLogin");renderSesion();renderFiltros();render();
+    if(accionPendiente){const a=accionPendiente;accionPendiente=null;a();}
+  }catch(err){errLogin.style.display="block";}
+}
+async function logout(){try{await api('logout');}catch(e){} sesion=null;renderSesion();renderFiltros();render();}
+function pedirLogin(d){accionPendiente=d;abrir("modalLogin");}
+
+/* ===== filtros + carga liviana ===== */
+function renderTipos(){
+  const tipos=[["capitulo","Capítulo"],["ubicacion","Ubicación"],["estado","Estado"]];
+  document.getElementById("tipos").innerHTML=tipos.map(([k,t])=>`<div class="tipo ${k===tipoFiltro?'activo':''}" onclick="setTipo('${k}')">${t}</div>`).join("");
+}
+function setTipo(t){tipoFiltro=t;filtroValor=null;hayConsulta=false;renderTipos();renderFiltros();render();}
+function valoresFiltro(){
+  if(tipoFiltro==="capitulo")return capitulos.map(c=>({v:c.num,txt:c.num+" — "+c.nombre}));
+  if(tipoFiltro==="ubicacion")return [...estanterias.map(e=>({v:"E:"+e,txt:e})), ...motores.map(m=>({v:"M:"+m,txt:m}))];
+  return ESTADOS.map(e=>({v:e,txt:e}));
+}
+function renderFiltros(){
+  let chips=valoresFiltro().map(o=>`<button class="chip ${o.v===filtroValor?'activo':''}" onclick="setFiltro('${(''+o.v).replace(/'/g,"\\'")}')">${o.txt}</button>`).join("");
+  if(puedeEditarCapitulos()&&tipoFiltro==="capitulo")chips+=`<button class="chip add" onclick="abrirCat()">+ Capítulo</button>`;
+  if(puedeEditarCapitulos()&&tipoFiltro==="ubicacion")chips+=`<button class="chip add" onclick="abrirCat()">+ Ubicación</button>`;
+  document.getElementById("filtros").innerHTML=chips;
+}
+async function setFiltro(v){filtroValor=v;filtroEspecial=null;hayConsulta=true;document.getElementById("busqueda").value="";renderFiltros();await asegurarPiezas();render();}
+async function onBuscar(){
+  const q=document.getElementById("busqueda").value.trim();
+  hayConsulta=q.length>0||filtroValor!==null||filtroEspecial!==null;
+  if(q.length>0){filtroValor=null;renderFiltros();}
+  if(hayConsulta)await asegurarPiezas();
+  render();
+}
+async function verTodo(){hayConsulta=true;filtroValor="__TODO__";filtroEspecial=null;await asegurarPiezas();render();}
+function setOrden(o){orden=o;render();}
+function toggleVista(){vista=vista==="tarjetas"?"compacta":"tarjetas";document.getElementById("btnVista").textContent=vista==="tarjetas"?"Lista compacta":"Ver tarjetas";render();}
+async function setEspecial(k){filtroEspecial=(filtroEspecial===k?null:k);filtroValor=null;hayConsulta=true;document.getElementById("busqueda").value="";renderFiltros();await asegurarPiezas();render();}
+
+function coincide(p){
+  if(filtroValor==="__TODO__"||filtroValor===null)return true;
+  if(tipoFiltro==="capitulo")return capDeSeccion(p.seccion)===filtroValor;
+  if(tipoFiltro==="ubicacion"){
+    if(filtroValor.startsWith("E:"))return p.ubic_tipo==="estanteria"&&p.estanteria===filtroValor.slice(2);
+    if(filtroValor.startsWith("M:"))return p.ubic_tipo==="motor"&&p.ubic_motor===filtroValor.slice(2);
+    return false;
+  }
+  if(tipoFiltro==="estado")return p.estado===filtroValor;
+  return true;
+}
+function aplicaEspecial(p){
+  if(!filtroEspecial)return true;
+  if(filtroEspecial==="rev")return p.estado==="A revisar";
+  if(filtroEspecial==="foto")return !p.foto;
+  if(filtroEspecial==="inc")return esIncompleta(p);
+  if(filtroEspecial==="stock")return stockBajo(p);
+  return true;
+}
+function ordenar(arr){
+  const a=[...arr];
+  if(orden==="designacion")a.sort((x,y)=>(x.designacion||"").localeCompare(y.designacion||""));
+  else if(orden==="cantidad_desc")a.sort((x,y)=>Number(y.cantidad)-Number(x.cantidad));
+  else if(orden==="cantidad_asc")a.sort((x,y)=>Number(x.cantidad)-Number(y.cantidad));
+  else a.sort((x,y)=>y.id-x.id);
+  return a;
+}
+function computeResultados(){
+  const q=document.getElementById("busqueda").value.toLowerCase().trim();
+  let res=piezas.filter(p=>{const txt=((p.designacion||"")+" "+(p.num_parte||"")+" "+nombreSeccion(p.seccion)).toLowerCase();return coincide(p)&&aplicaEspecial(p)&&(q===""||txt.includes(q));});
+  return ordenar(res);
+}
+function renderResumen(){
+  const cont=document.getElementById("resumen");
+  if(!sesion){cont.innerHTML="";return;}
+  const total=piezas.length, rev=piezas.filter(p=>p.estado==="A revisar").length, sinFoto=piezas.filter(p=>!p.foto).length, inc=piezas.filter(esIncompleta).length, stock=piezas.filter(stockBajo).length;
+  const chip=(k,n,lab,cls)=>`<div class="rchip ${cls} ${filtroEspecial===k?'activo':''}" onclick="${k?`setEspecial('${k}')`:'verTodo()'}"><span class="num">${n}</span><span class="lab">${lab}</span></div>`;
+  cont.innerHTML=chip(null,total,"Total","")+chip("rev",rev,"A revisar","r-rev")+chip("foto",sinFoto,"Sin foto","r-foto")+chip("inc",inc,"Incompletas","r-inc")+chip("stock",stock,"Stock bajo","r-stock");
+}
+function render(){
+  renderResumen();
+  const ctr=document.getElementById("controles");
+  const cont=document.getElementById("lista");
+  if(!hayConsulta){
+    document.getElementById("conteo").textContent="";document.getElementById("printCab").innerHTML="";
+    ctr.style.display="none";cont.className="lista";
+    cont.innerHTML=`<div class="inicio"><span class="ico">🗂️</span><h3>Buscá una pieza para empezar</h3>
+      <p>Para no consumir datos, el inventario no se muestra completo al entrar.<br>Escribí en el buscador, elegí un filtro o tocá un número del resumen.</p>
+      <button class="ver-todo" onclick="verTodo()">Ver todo el inventario igual</button></div>`;
+    return;
+  }
+  ctr.style.display=modoMover?"none":"flex";
+  let res=computeResultados();
+  let etq="";
+  if(filtroEspecial){const m={rev:"a revisar",foto:"sin foto",inc:"incompletas",stock:"stock bajo"};etq=" · "+m[filtroEspecial];}
+  else if(filtroValor&&filtroValor!=="__TODO__"){
+    if(tipoFiltro==="capitulo")etq=" · Cap. "+nombreCap(filtroValor);
+    else if(tipoFiltro==="ubicacion")etq=" · "+filtroValor.slice(2);
+    else etq=" · "+filtroValor;
+  } else if(filtroValor==="__TODO__")etq=" · todo el inventario";
+  document.getElementById("conteo").textContent=res.length+(res.length===1?" pieza":" piezas")+etq;
+  document.getElementById("printCab").innerHTML=`<div style="font-size:18px;font-weight:800">Inventario Astazou XVI G${etq}</div><div style="font-size:12px;color:#555">TCI 26501931 · ${res.length} piezas · ${new Date().toLocaleDateString()}</div>`;
+  cont.className="lista"+(vista==="compacta"?" compacta":"")+(modoMover?" moviendo":"");
+  if(!res.length){cont.innerHTML=`<div class="vacio"><span class="ico">🔍</span>No hay piezas que coincidan.<br>Probá otro filtro o búsqueda.</div>`;return;}
+  cont.innerHTML=res.map(p=>{
+    const ubic=ubicTexto(p,true);
+    let ec="neu";if(p.estado==="Servible"||p.estado==="Nuevo")ec="ok";else if(p.estado==="A revisar")ec="rev";
+    const foto=p.foto?`<img loading="lazy" src="foto.php?f=${encodeURIComponent(p.foto)}">`:`<span>SIN<br>FOTO</span>`;
+    const inc=esIncompleta(p)?`<span class="tag inc">Incompleta</span>`:"";
+    const stk=stockBajo(p)?`<span class="tag stock">Stock ${p.cantidad}</span>`:"";
+    const sel=seleccion.has(p.id);
+    const onClick=modoMover?`toggleSel(${p.id})`:`verDetalle(${p.id})`;
+    const check=`<div class="check"><div class="box">${sel?"✓":""}</div></div>`;
+    return `<div class="pieza ${claseBorde(p)} ${sel?'sel':''}" onclick="${onClick}">${check}<div class="foto">${foto}</div>
+      <div class="info"><div class="desig">${p.designacion}</div><div class="np">${p.num_parte||"s/n° de parte"}</div>
+      <div class="meta"><span class="tag sec">${p.seccion||"s/sección"}</span><span class="tag ${ec}">${p.estado||"—"}</span><span class="tag ubic">${ubic}</span>${stk}${inc}</div></div></div>`;
+  }).join("");
+}
+
+/* ===== detalle ===== */
+async function verDetalle(id){
+  const p=piezas.find(x=>x.id===id);
+  const row=(k,v,m)=>`<div class="det-row"><div class="k">${k}</div><div class="v ${m?'mono':''}">${v||"—"}</div></div>`;
+  const ubic=ubicTexto(p,false);
+  const ubicTipoTxt=p.ubic_tipo==="motor"?"Montada en motor":"Guardada en estantería";
+  let acc="";
+  if(puedeEditar()||puedeEliminar()){
+    let b="";
+    if(puedeEditar())b+=`<button class="btn-grande sec" style="flex:1" onclick="editar(${p.id})">Editar</button>`;
+    if(puedeEliminar())b+=`<button class="btn-grande rojo" style="flex:0 0 auto" onclick="borrar(${p.id})">Eliminar</button>`;
+    acc=`<div style="display:flex;gap:10px;margin-top:18px">${b}</div>`;
+    if(puedeEditar())acc+=`<button class="btn-grande azul" style="width:100%;margin-top:10px" onclick="moverUna(${p.id})">⇄ Mover esta pieza</button>`;
+    if(puedeEditar()&&!puedeEliminar())acc+=`<div class="nota-rol" style="margin-top:8px">Podés editar y mover, pero no eliminar. Para eliminar, pedile a un docente.</div>`;
+  }else if(sesion){
+    acc=`<div class="aviso" style="margin-top:18px">Con tu cuenta (${rolNom(sesion.rol)}) podés cargar piezas nuevas. Editar, mover o eliminar lo hace un alumno líder o un docente.</div>`;
+  }else{
+    acc=`<button class="btn-grande" style="margin-top:18px;width:100%" onclick="pedirLogin(()=>verDetalle(${p.id}))">Iniciar sesión para editar</button>`;
+  }
+  const firma=`<div class="firma">
+    <div class="l"><span class="pt c"></span>Cargado por <b>${p.cargado_por||"—"}</b> · ${p.cargado_fecha||"—"}</div>
+    ${p.editado_por?`<div class="l" style="margin-top:6px"><span class="pt e"></span>Última edición por <b>${p.editado_por}</b> · ${p.editado_fecha||""}</div>`:""}</div>`;
+  const falt=camposFaltantes(p);
+  let avisos="";
+  if(falt.length)avisos+=`<div class="aviso" style="margin-top:14px;border-left-color:var(--rojo);background:#fdecea;color:var(--rojo)">Pieza incompleta. Falta: ${falt.join(", ")}.</div>`;
+  if(stockBajo(p))avisos+=`<div class="aviso" style="margin-top:10px">Stock bajo: quedan ${p.cantidad}. Conviene reponer.</div>`;
+  const fotoHTML=p.foto?`<img class="det-foto" src="foto.php?f=${encodeURIComponent(p.foto)}" style="cursor:zoom-in" onclick="abrirLight('foto.php?f=${encodeURIComponent(p.foto)}')">`:"";
+  document.getElementById("detContenido").innerHTML=
+    fotoHTML+`<div style="font-size:20px;font-weight:800;margin-bottom:14px">${p.designacion}</div>`+
+    row("N° de parte",p.num_parte,true)+row("Capítulo",nombreCap(capDeSeccion(p.seccion)))+row("Sección",nombreSeccion(p.seccion))+
+    row("Figura",p.figura,true)+row("Página (TCI)",p.pagina,true)+row(ubicTipoTxt,ubic)+
+    row("Cantidad",p.cantidad)+row("Estado",p.estado)+row("Observaciones",p.observaciones)+avisos+firma+
+    `<div id="histPieza"></div>`+acc;
+  abrir("modalDet");
+  // historial desde el servidor
+  try{
+    const h=await api('historial_pieza&id='+id);
+    const dot=a=>a==="Cargó"?"c":(a==="Movió"?"m":"e");
+    if(h.historial&&h.historial.length){
+      document.getElementById("histPieza").innerHTML=`<div class="sub-tit">Historial</div><div class="firma">`+
+        h.historial.map(x=>`<div class="l" style="margin-top:4px"><span class="pt ${dot(x.accion)}"></span>${x.accion} · <b>${x.quien}</b> · ${x.cuando}${x.detalle?` <span style="color:var(--gris)">(${x.detalle})</span>`:""}</div>`).join("")+`</div>`;
+    }
+  }catch(e){}
+}
+function abrirLight(src){document.getElementById("lightImg").src=src;document.getElementById("lightbox").classList.add("abierto");}
+function cerrarLight(){document.getElementById("lightbox").classList.remove("abierto");}
+
+/* ===== permisos ===== */
+function abrirPerm(){toggleMenu();renderPerm();abrir("modalPerm");}
+function renderPerm(){
+  const r=sesion?sesion.rol:null;
+  const cap=[["Ver y buscar el inventario",true],["Cargar piezas nuevas",puedeCargar()],["Editar piezas ya cargadas",puedeEditar()],
+    ["Mover piezas de ubicación",puedeEditar()],["Editar/agregar secciones",puedeEditarSecciones()],
+    ["Editar/agregar capítulos, estanterías y motores",puedeEditarCapitulos()],["Eliminar piezas del inventario",puedeEliminar()],
+    ["Gestionar cuentas de alumnos",gestionaCuentas()],["Ver actividad de cada persona",verActividad()],["Crear cuentas de docente",r==="docente_principal"]];
+  let pedir="";
+  if(r==="alumno_carga")pedir="Para editar, mover o secciones, pedile a un <b>alumno líder</b> o a un <b>docente</b>. Para eliminar, a un <b>docente</b>.";
+  else if(r==="alumno_lider")pedir="Para <b>eliminar</b> piezas o gestionar cuentas, pedile a un <b>docente</b>.";
+  else if(r==="docente")pedir="Para crear cuentas de <b>docente</b>, pedile al <b>docente principal</b>. Gestionás solo las cuentas que creás vos.";
+  else if(r==="docente_principal")pedir="Tenés acceso total.";
+  else pedir="Estás sin iniciar sesión: solo podés mirar y buscar. Pedí una cuenta a un docente para cargar piezas.";
+  document.getElementById("permContenido").innerHTML=`<div class="permisos"><h3>${sesion?sesion.nombre:"Visitante"}</h3><div class="rolnom">${sesion?rolNom(sesion.rol):"Sin sesión"}</div>`+
+    cap.map(([t,ok])=>`<div class="lin"><span class="mk ${ok?'si':'no'}">${ok?'✓':'✕'}</span><span>${t}</span></div>`).join("")+`<div class="quien-pedir">${pedir}</div></div>`;
+}
+
+/* ===== cargar / editar ===== */
+function intentarCargar(){if(!puedeCargar()){pedirLogin(abrirFormNuevo);return;}abrirFormNuevo();}
+function poblarCapitulos(sel){f_capitulo.innerHTML='<option value="">Seleccionar capítulo…</option>'+capitulos.map(c=>`<option value="${c.num}">${c.num} — ${c.nombre}</option>`).join("");if(sel)f_capitulo.value=sel;}
+function filtrarSeccionesPorCap(){
+  const cap=f_capitulo.value;
+  const lista=secciones.filter(s=>!cap||capDeSeccion(s.codigo)===cap);
+  f_seccion.innerHTML='<option value="">Seleccionar sección…</option>'+lista.map(s=>`<option value="${s.codigo}">${s.codigo} — ${s.nombre}</option>`).join("");
+  btnNuevaSec.style.display=puedeEditarSecciones()?"block":"none";
+  document.getElementById("notaSec").textContent=puedeEditarSecciones()?"Podés agregar una sección nueva con el botón +":"Las secciones las administra un alumno líder o un docente.";
+}
+function poblarEstanterias(){
+  f_estanteria.innerHTML='<option value="">—</option>'+estanterias.map(e=>`<option value="${e}">${e}</option>`).join("");
+  f_motor.innerHTML='<option value="">—</option>'+motores.map(m=>`<option value="${m}">${m}</option>`).join("");
+  btnNuevaEst.style.display=puedeEditarCapitulos()?"block":"none";
+  document.getElementById("btnNuevoMotor").style.display=puedeEditarCapitulos()?"block":"none";
+}
+function setTipoUbic(t){
+  document.querySelectorAll("#segTipo .seg-op").forEach(b=>b.classList.toggle("activo",b.dataset.tipo===t));
+  document.getElementById("ubicEstanteria").style.display=t==="estanteria"?"block":"none";
+  document.getElementById("ubicMotor").style.display=t==="motor"?"block":"none";
+  document.getElementById("modalForm").dataset.tipoUbic=t;
+}
+function abrirFormNuevo(){
+  editandoId=null;fotoTmp=null;fotoActual=null;document.getElementById("formTitulo").textContent="Nueva pieza";
+  document.querySelector("#modalForm form").reset();
+  poblarCapitulos();filtrarSeccionesPorCap();poblarEstanterias();setTipoUbic("estanteria");
+  document.getElementById("fotoBox").innerHTML='<div class="icono">📷</div><small>Tocar para sacar foto o elegir imagen</small>';
+  abrir("modalForm");
+}
+function editar(id){
+  if(!puedeEditar()){alert("Tu cuenta no puede editar piezas.");return;}
+  cerrar("modalDet");const p=piezas.find(x=>x.id===id);
+  editandoId=id;fotoTmp=null;fotoActual=p.foto||null;
+  document.getElementById("formTitulo").textContent="Editar pieza";
+  poblarCapitulos(capDeSeccion(p.seccion));filtrarSeccionesPorCap();poblarEstanterias();
+  f_desig.value=p.designacion||"";f_np.value=p.num_parte||"";f_seccion.value=p.seccion||"";f_fig.value=p.figura||"";f_pag.value=p.pagina||"";
+  setTipoUbic(p.ubic_tipo||"estanteria");
+  f_estanteria.value=p.estanteria||"";f_estante.value=p.estante||"";f_caja.value=p.caja||"";f_motor.value=p.ubic_motor||"";
+  f_cant.value=p.cantidad||1;f_estado.value=p.estado||"Servible";f_obs.value=p.observaciones||"";
+  document.getElementById("fotoBox").innerHTML=p.foto?`<img src="foto.php?f=${encodeURIComponent(p.foto)}">`:'<div class="icono">📷</div><small>Tocar para sacar foto o elegir imagen</small>';
+  abrir("modalForm");
+}
+function previewFoto(e){
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    const img=new Image();
+    img.onload=()=>{
+      const max=1200;let w=img.width,h=img.height;
+      if(w>max||h>max){const r=Math.min(max/w,max/h);w=Math.round(w*r);h=Math.round(h*r);}
+      const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);
+      try{fotoTmp=c.toDataURL("image/jpeg",0.8);}catch(_){fotoTmp=ev.target.result;}
+      document.getElementById("fotoBox").innerHTML=`<img src="${fotoTmp}">`;
+    };
+    img.src=ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+function escanearCodigo(){document.getElementById("f_scan").click();}
+async function onScan(e){
+  const file=e.target.files[0];if(!file)return;
+  if(!("BarcodeDetector" in window)){alert("Este navegador no puede leer códigos automáticamente. Escribí el número a mano.");return;}
+  try{const bd=new BarcodeDetector();const bmp=await createImageBitmap(file);const codes=await bd.detect(bmp);
+    if(codes&&codes.length)document.getElementById("f_np").value=codes[0].rawValue;
+    else alert("No se detectó ningún código. Probá de nuevo o cargalo a mano.");
+  }catch(err){alert("No se pudo leer el código. Cargalo a mano.");}
+  e.target.value="";
+}
+async function guardar(e){
+  e.preventDefault();
+  const btn=document.getElementById("btnGuardar");btn.disabled=true;btn.textContent="Guardando…";
+  const tipo=document.getElementById("modalForm").dataset.tipoUbic||"estanteria";
+  const d={designacion:f_desig.value,num_parte:f_np.value,seccion:f_seccion.value,figura:f_fig.value,pagina:f_pag.value,
+    ubic_tipo:tipo,estanteria:tipo==="estanteria"?f_estanteria.value:"",estante:tipo==="estanteria"?f_estante.value:"",caja:tipo==="estanteria"?f_caja.value:"",
+    ubic_motor:tipo==="motor"?f_motor.value:"",cantidad:f_cant.value,estado:f_estado.value,observaciones:f_obs.value};
+  if(fotoTmp)d.foto_base64=fotoTmp; else d.foto_actual=fotoActual;
+  if(editandoId)d.id=editandoId;
+  const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),45000);
+  try{
+    const r=await fetch(API+'guardar_pieza',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d),signal:ctrl.signal});
+    clearTimeout(timer);
+    let j;try{j=await r.json();}catch(_){throw new Error('El servidor no respondió bien. Probá de nuevo.');}
+    if(!r.ok)throw new Error(j.error||'Error al guardar');
+    await cargarPiezas();hayConsulta=true;cerrar("modalForm");render();
+  }catch(err){clearTimeout(timer);alert(err.name==='AbortError'?'La carga tardó demasiado (puede ser la señal). La foto quizá se guardó: revisá el inventario antes de reintentar.':err.message);}
+  finally{btn.disabled=false;btn.textContent="Guardar pieza";}
+}
+async function borrar(id){if(!puedeEliminar())return;if(!confirm("¿Eliminar esta pieza del inventario?"))return;
+  try{await api('borrar_pieza',{id});await cargarPiezas();cerrar("modalDet");render();}catch(e){alert(e.message);}}
+
+/* ===== MOVER ===== */
+function iniciarMover(){
+  if(!puedeEditar()){pedirLogin(()=>{if(puedeEditar())iniciarMover();else alert("Tu cuenta no puede mover piezas.");});return;}
+  modoMover=true;seleccion.clear();hayConsulta=true;
+  if(filtroValor===null&&!filtroEspecial&&!document.getElementById("busqueda").value)filtroValor="__TODO__";
+  asegurarPiezas().then(()=>{
+    document.getElementById("barraMover").classList.add("activa");
+    document.getElementById("fab").style.display="none";document.getElementById("fabMover").style.display="none";
+    actualizarBarraMover();render();
+  });
+}
+function cancelarMover(){modoMover=false;seleccion.clear();document.getElementById("barraMover").classList.remove("activa");document.getElementById("fab").style.display="";document.getElementById("fabMover").style.display="";render();}
+function toggleSel(id){if(seleccion.has(id))seleccion.delete(id);else seleccion.add(id);actualizarBarraMover();render();}
+function actualizarBarraMover(){const n=seleccion.size;document.getElementById("moverCuenta").innerHTML=`${n} seleccionada${n===1?"":"s"}<small>${n?"Tocá ‘Mover a…’ para elegir destino":"Tocá las piezas que querés mover"}</small>`;document.getElementById("btnConfirmarMover").disabled=n===0;}
+function moverUna(id){if(!puedeEditar())return;cerrar("modalDet");modoMover=true;seleccion.clear();seleccion.add(id);hayConsulta=true;document.getElementById("barraMover").classList.add("activa");document.getElementById("fab").style.display="none";document.getElementById("fabMover").style.display="none";actualizarBarraMover();abrirDestino();}
+function setTipoDest(t){document.querySelectorAll("#segDest .seg-op").forEach(b=>b.classList.toggle("activo",b.dataset.tipo===t));document.getElementById("destEstanteria").style.display=t==="estanteria"?"block":"none";document.getElementById("destMotor").style.display=t==="motor"?"block":"none";document.getElementById("modalDestino").dataset.tipoDest=t;}
+function abrirDestino(){
+  if(!seleccion.size)return;
+  d_estanteria.innerHTML='<option value="">—</option>'+estanterias.map(e=>`<option value="${e}">${e}</option>`).join("");
+  d_motor.innerHTML='<option value="">—</option>'+motores.map(m=>`<option value="${m}">${m}</option>`).join("");
+  document.getElementById("d_estante").value="";document.getElementById("d_caja").value="";setTipoDest("estanteria");
+  const n=seleccion.size;document.getElementById("destResumen").textContent=`Vas a mover ${n} pieza${n===1?"":"s"} a una nueva ubicación.`;
+  abrir("modalDestino");
+}
+async function confirmarMover(e){
+  e.preventDefault();
+  const tipo=document.getElementById("modalDestino").dataset.tipoDest||"estanteria";
+  const d={ids:[...seleccion],ubic_tipo:tipo};
+  if(tipo==="estanteria"){d.estanteria=d_estanteria.value;d.estante=d_estante.value;d.caja=d_caja.value;}
+  else{d.ubic_motor=d_motor.value;}
+  try{
+    const r=await api('mover_piezas',d);
+    cerrar("modalDestino");const n=r.movidas;await cargarPiezas();cancelarMover();
+    alert(`Listo: ${n} pieza${n===1?"":"s"} movida${n===1?"":"s"}.`);
+  }catch(err){alert(err.message);}
+}
+
+/* ===== exportar ===== */
+function toggleExport(ev){ev&&ev.stopPropagation();document.getElementById("expMenu").classList.toggle("abierto");}
+document.addEventListener("click",e=>{const m=document.getElementById("expMenu");if(m&&!e.target.closest(".exp"))m.classList.remove("abierto");});
+function exportarCSV(){
+  toggleExport();
+  const res=computeResultados();
+  const cab=["Designación","N° de parte","Capítulo","Sección","Figura","Página","Tipo ubicación","Ubicación","Cantidad","Estado","Cargado por","Fecha carga","Editado por","Fecha edición","Observaciones"];
+  const filas=res.map(p=>[p.designacion,p.num_parte,nombreCap(capDeSeccion(p.seccion)),nombreSeccion(p.seccion),p.figura,p.pagina,(p.ubic_tipo==="motor"?"Motor":"Estantería"),ubicTexto(p,false),p.cantidad,p.estado,p.cargado_por,p.cargado_fecha,p.editado_por,p.editado_fecha,p.observaciones]);
+  const esc=c=>`"${(c??"").toString().replace(/"/g,'""')}"`;
+  const csv=[cab,...filas].map(r=>r.map(esc).join(",")).join("\r\n");
+  const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8;"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="inventario_astazou.csv";document.body.appendChild(a);a.click();a.remove();
+}
+function exportarPDF(){toggleExport();window.print();}
+
+/* ===== cambiar clave ===== */
+function abrirPass(){toggleMenu();document.getElementById("errPass").style.display="none";document.querySelector("#modalPass form").reset();abrir("modalPass");}
+async function cambiarClave(e){
+  e.preventDefault();
+  const err=document.getElementById("errPass");
+  if(p_nueva.value!==p_rep.value||!p_nueva.value){err.textContent="Las claves nuevas no coinciden.";err.style.display="block";return;}
+  try{await api('cambiar_clave',{actual:p_actual.value,nueva:p_nueva.value});cerrar("modalPass");alert("Listo, tu clave fue cambiada.");}
+  catch(ex){err.textContent=ex.message;err.style.display="block";}
+}
+
+/* ===== catálogos ===== */
+async function abrirCat(){if(!puedeEditarSecciones())return;toggleMenu();await cargarCatalogos();renderCat();abrir("modalCat");}
+function renderCat(){
+  const editaCap=puedeEditarCapitulos();
+  document.getElementById("notaCapCat").textContent=editaCap?"":"Solo lectura: las secciones sí podés editarlas; capítulos, estanterías y motores los administra un docente.";
+  document.getElementById("formAddCap").style.display=editaCap?"flex":"none";
+  document.getElementById("formAddEst").style.display=editaCap?"flex":"none";
+  document.getElementById("formAddMotor").style.display=editaCap?"flex":"none";
+  document.getElementById("listaCaps").innerHTML=capitulos.map(c=>`<div class="cat-row"><span class="cod">${c.num}</span><div class="info"><b>${c.nombre}</b></div>${editaCap?`<button class="cerrar" onclick="delCap('${c.num}')">×</button>`:""}</div>`).join("");
+  document.getElementById("listaSecs").innerHTML=secciones.map(s=>`<div class="cat-row"><span class="cod">${s.codigo}</span><div class="info"><b>${s.nombre}</b></div><button class="cerrar" onclick="delSec('${s.codigo}')">×</button></div>`).join("");
+  document.getElementById("listaEsts").innerHTML=estanterias.map(e=>`<div class="cat-row"><div class="info"><b>${e}</b></div>${editaCap?`<button class="cerrar" onclick="delEst('${(''+e).replace(/'/g,"\\'")}')">×</button>`:""}</div>`).join("");
+  document.getElementById("listaMotores").innerHTML=motores.map(m=>`<div class="cat-row"><div class="info"><b>${m}</b></div>${editaCap?`<button class="cerrar" onclick="delMotor('${(''+m).replace(/'/g,"\\'")}')">×</button>`:""}</div>`).join("");
+}
+async function refrescarCat(){await cargarCatalogos();renderCat();renderFiltros();render();}
+async function addCap(e){e.preventDefault();if(!puedeEditarCapitulos())return;if(!c_cod.value.trim()||!c_nom.value.trim())return;await api('add_capitulo',{num:c_cod.value,nombre:c_nom.value});c_cod.value="";c_nom.value="";refrescarCat();}
+async function delCap(num){if(confirm("¿Eliminar este capítulo?")){await api('del_capitulo',{num});refrescarCat();}}
+async function addSec(e){e.preventDefault();if(!puedeEditarSecciones())return;if(!s_cod.value.trim()||!s_nom.value.trim())return;await api('add_seccion',{codigo:s_cod.value,nombre:s_nom.value});s_cod.value="";s_nom.value="";refrescarCat();}
+async function delSec(codigo){if(confirm("¿Eliminar esta sección?")){await api('del_seccion',{codigo});refrescarCat();}}
+async function addEst(e){e.preventDefault();if(!puedeEditarCapitulos())return;if(!e_nom.value.trim())return;await api('add_estanteria',{nombre:e_nom.value});e_nom.value="";refrescarCat();}
+async function delEst(nombre){if(confirm("¿Eliminar esta estantería?")){await api('del_estanteria',{nombre});refrescarCat();}}
+async function addMotor(e){e.preventDefault();if(!puedeEditarCapitulos())return;if(!m_nom.value.trim())return;await api('add_motor',{nombre:m_nom.value});m_nom.value="";refrescarCat();}
+async function delMotor(nombre){if(confirm("¿Eliminar este motor de la lista de ubicaciones?")){await api('del_motor',{nombre});refrescarCat();}}
+
+/* ===== cuentas ===== */
+let _users=[],_nombres={},_miId=null,_miRol=null;
+function tiposQuePuedeCrear(){
+  if(_miRol==="docente_principal")return[["docente","Docente"],["alumno_lider","Alumno líder"],["alumno_carga","Alumno de carga"]];
+  return[["alumno_lider","Alumno líder"],["alumno_carga","Alumno de carga"]];
+}
+async function abrirUsers(){if(!gestionaCuentas())return;toggleMenu();const r=await api('usuarios');_users=r.usuarios;_nombres=r.nombres;_miId=r.mi_id;_miRol=r.mi_rol;renderUsers();abrir("modalUsers");}
+function renderUsers(){
+  document.getElementById("notaCuentas").innerHTML=_miRol==="docente_principal"?"Como docente principal gestionás todas las cuentas y podés crear docentes.":"Gestionás solo las cuentas que creaste vos. Otros docentes y sus alumnos no aparecen acá.";
+  const us=_users.filter(u=>u.id!==_miId);
+  document.getElementById("listaUsers").innerHTML=us.length?us.map(u=>{
+    const cls=rolCls(u.rol),ini=u.nombre.charAt(0).toUpperCase();
+    const quien=u.creado_por&&_nombres[u.creado_por]?("creada por "+_nombres[u.creado_por]):"cuenta raíz";
+    return `<div class="user-row"><div class="avatar ${cls}" style="flex:0 0 36px">${ini}</div><div class="info"><b>${u.nombre}</b><small>@${u.usuario} · ${quien}</small></div><span class="badge ${ROLES[u.rol]?ROLES[u.rol].badge:'alu'}">${rolNom(u.rol)}</span><button class="cerrar" onclick="borrarUser(${u.id})">×</button></div>`;
+  }).join(""):`<div class="nota-rol">Todavía no hay cuentas que gestiones.</div>`;
+  u_rol.innerHTML=tiposQuePuedeCrear().map(([v,t])=>`<option value="${v}">${t}</option>`).join("");
+  actualizarNotaTipo();
+}
+function actualizarNotaTipo(){
+  const t=document.getElementById("u_rol").value;
+  const txt={docente:"Podrá gestionar el inventario completo (incluido eliminar) y crear/gestionar sus propios alumnos.",alumno_lider:"Podrá cargar piezas, editar piezas, moverlas y editar secciones. No podrá eliminar.",alumno_carga:"Solo podrá cargar piezas nuevas."}[t]||"";
+  document.getElementById("notaTipoCuenta").textContent=txt;
+}
+async function crearCuenta(e){
+  e.preventDefault();
+  try{await api('crear_cuenta',{rol:u_rol.value,nombre:u_nombre.value,usuario:u_user.value,clave:u_pass.value});e.target.reset();const r=await api('usuarios');_users=r.usuarios;_nombres=r.nombres;renderUsers();}
+  catch(err){alert(err.message);}
+}
+async function borrarUser(id){if(confirm("¿Eliminar esta cuenta?")){try{await api('borrar_usuario',{id});const r=await api('usuarios');_users=r.usuarios;_nombres=r.nombres;renderUsers();}catch(e){alert(e.message);}}}
+
+/* ===== actividad ===== */
+async function abrirAct(){
+  if(!verActividad())return;toggleMenu();
+  document.getElementById("notaAct").innerHTML=sesion.rol==="docente_principal"?"Como docente principal ves la actividad de <b>todas</b> las personas.":"Ves la actividad de <b>los alumnos que vos creaste</b>. La de otros docentes no aparece.";
+  const r=await api('actividad');renderAct(r.movimientos,r.piezas,r.permitidos);abrir("modalAct");
+}
+function renderAct(movs,piezasAct,permitidos){
+  const acciones={};
+  movs.forEach(h=>{if(!h.quien)return;if(permitidos&&!permitidos.includes(h.quien))return;(acciones[h.quien]=acciones[h.quien]||[]).push(h);});
+  function stats(n){const suyas=piezasAct.filter(p=>p.cargado_por===n);return {cargadas:suyas.length,conFoto:suyas.filter(p=>p.foto).length,incompletas:suyas.filter(esIncompleta).length};}
+  const nombres=Object.keys(acciones).sort();
+  document.getElementById("listaAct").innerHTML=nombres.length?nombres.map((n,i)=>{
+    const items=acciones[n];const ini=n.charAt(0).toUpperCase();const s=stats(n);
+    return `<div class="act-alumno"><div class="act-cab" onclick="toggleAct(${i})"><div class="avatar alu" style="flex:0 0 36px">${ini}</div>
+      <div class="info"><b>${n}</b><small>${items.length} ${items.length===1?'acción':'acciones'}</small></div><span class="cant">${items.length}</span></div>
+      <div class="act-stats"><span class="act-stat"><b>${s.cargadas}</b> cargadas</span><span class="act-stat"><b>${s.conFoto}</b> con foto</span>${s.incompletas?`<span class="act-stat inc"><b>${s.incompletas}</b> incompletas</span>`:`<span class="act-stat"><b>0</b> incompletas</span>`}</div>
+      <div class="act-detalle" id="act${i}">${items.map(it=>`<div class="act-item"><span class="acc ${it.accion==='Cargó'?'c':'e'}">${it.accion}</span><span style="flex:1">${it.designacion}</span><span class="cuando">${it.cuando||''}</span></div>`).join("")}</div></div>`;
+  }).join(""):`<div class="nota-rol">Todavía no hay actividad de las personas que gestionás.</div>`;
+}
+function toggleAct(i){document.getElementById("act"+i).classList.toggle("abierto");}
+
+/* ===== util ===== */
+function abrir(id){document.getElementById(id).classList.add("abierto")}
+function cerrar(id){document.getElementById(id).classList.remove("abierto")}
+document.querySelectorAll(".modal").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("abierto")}));
+
+init();
+</script>
+</body>
+</html>
