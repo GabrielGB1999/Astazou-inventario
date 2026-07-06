@@ -3,7 +3,7 @@ FROM php:8.3-apache
 
 # Extensiones: GD (redimensionar fotos) y soporte SQLite (viene con pdo_sqlite)
 RUN apt-get update && apt-get install -y \
-        libjpeg-dev libpng-dev libfreetype-dev sqlite3 \
+        libjpeg-dev libpng-dev libfreetype-dev sqlite3 libsqlite3-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install gd pdo pdo_sqlite \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
