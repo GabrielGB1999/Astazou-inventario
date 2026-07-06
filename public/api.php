@@ -136,7 +136,11 @@ case 'mover_piezas': {
 
 /* catálogos: secciones (líder+), capítulos/estanterías/motores (docente+) */
 case 'add_seccion': { req_cap(puede_secciones(),'Sin permiso'); $b=body();
-    $pdo->prepare("INSERT OR IGNORE INTO secciones (codigo,nombre) VALUES (?,?)")->execute([trim($b['codigo']),trim($b['nombre'])]); out(['ok'=>true]); }
+    $codigo=trim($b['codigo']??'');
+    $cap=explode('-',$codigo)[0];
+    $ex=$pdo->prepare("SELECT 1 FROM capitulos WHERE num=?"); $ex->execute([$cap]);
+    if(!$ex->fetch()) out(['error'=>'La sección debe pertenecer a un capítulo existente ('.$cap.' no está en el catálogo)'],422);
+    $pdo->prepare("INSERT OR IGNORE INTO secciones (codigo,nombre) VALUES (?,?)")->execute([$codigo,trim($b['nombre'])]); out(['ok'=>true]); }
 case 'del_seccion': { req_cap(puede_secciones(),'Sin permiso'); $b=body();
     $pdo->prepare("DELETE FROM secciones WHERE codigo=?")->execute([$b['codigo']]); out(['ok'=>true]); }
 case 'add_capitulo': { req_cap(puede_capitulos(),'Sin permiso'); $b=body();
